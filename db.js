@@ -24,7 +24,26 @@ function createUser(username, email, password){
     }
   }
 }
-createUser('storm_chaser', 'storm@gmail.com', 'thunder123');
 
-const rows = db.prepare('SELECT * FROM users').all();
-console.log(rows);
+function loginUser(username,password){
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
+  if (!user) {
+    console.log('Invalid username or password');
+    return;
+  }
+  if (bcrypt.compareSync(password, user.password_hash)) {
+    console.log('Welcome back!');
+  } else {
+    console.log('Invalid username or password')
+  }
+
+}
+loginUser('storm_chaser', 'thunder123');
+loginUser('storm_chaser', 'wrongpass');
+loginUser('nobody', 'abc');
+
+
+
+
+// const rows = db.prepare('SELECT * FROM users').all();
+// console.log(rows);
