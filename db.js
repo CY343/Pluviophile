@@ -1,6 +1,6 @@
 const Database = require('better-sqlite3');
-const { error } = require('node:console');
-const db = new Database('pluviophile.db')
+const db = new Database('pluviophile.db');
+const bcrypt = require('bcrypt');
 
 db.exec(
  `CREATE TABLE IF NOT EXISTS users (
@@ -11,9 +11,10 @@ db.exec(
   created_at TEXT DEFAULT CURRENT_TIMESTAMP);`
 );
 
-function createUser(username, email, passwordHash){
+function createUser(username, email, password){
   try{
-    db.prepare('INSERT INTO users (username, email, password_hash) VALUES(?,?,?)').run(username, email, passwordHash);
+    const hash = bcrypt.hashSync(password, 10);
+    db.prepare('INSERT INTO users (username, email, password_hash) VALUES(?,?,?)').run(username, email, hash);
     console.log('saved')
   } catch(error){
     if (error.code === 'SQLITE_CONSTRAINT_UNIQUE'){
@@ -23,7 +24,7 @@ function createUser(username, email, passwordHash){
     }
   }
 }
+createUser('storm_chaser', 'storm@gmail.com', 'thunder123');
 
-createUser('rain_fan2', 'rain@gmail2.com', 'e');
 const rows = db.prepare('SELECT * FROM users').all();
 console.log(rows);
