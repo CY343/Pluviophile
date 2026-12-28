@@ -15,10 +15,10 @@ function createUser(username, email, password){
   try{
     const hash = bcrypt.hashSync(password, 10);
     db.prepare('INSERT INTO users (username, email, password_hash) VALUES(?,?,?)').run(username, email, hash);
-    console.log('saved')
+    return 'saved';
   } catch(error){
     if (error.code === 'SQLITE_CONSTRAINT_UNIQUE'){
-      console.log('Username or email is already taken');
+      return 'Username or email is already taken';
     } else {
       throw error;
     }
@@ -28,22 +28,16 @@ function createUser(username, email, password){
 function loginUser(username,password){
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
   if (!user) {
-    console.log('Invalid username or password');
-    return;
+    return 'Invalid username or password';
   }
   if (bcrypt.compareSync(password, user.password_hash)) {
-    console.log('Welcome back!');
+    return 'Welcome back!';
   } else {
-    console.log('Invalid username or password')
+    return 'Invalid username or password';
   }
 
 }
-loginUser('storm_chaser', 'thunder123');
-loginUser('storm_chaser', 'wrongpass');
-loginUser('nobody', 'abc');
-
-
-
 
 // const rows = db.prepare('SELECT * FROM users').all();
 // console.log(rows);
+module.exports = { createUser, loginUser };
