@@ -38,6 +38,6 @@ function loginUser(username,password){
 
 }
 
-// const rows = db.prepare('SELECT * FROM users').all();
-// console.log(rows);
+const rows = db.prepare('SELECT * FROM users').all();
+ console.log(rows);
 module.exports = { createUser, loginUser };
