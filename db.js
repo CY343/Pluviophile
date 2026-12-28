@@ -28,16 +28,15 @@ function createUser(username, email, password){
 function loginUser(username,password){
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
   if (!user) {
-    return 'Invalid username or password';
+    return null;
   }
   if (bcrypt.compareSync(password, user.password_hash)) {
-    return 'Welcome back!';
+    return user.id;
   } else {
-    return 'Invalid username or password';
+    return null;
   }
-
 }
 
-const rows = db.prepare('SELECT * FROM users').all();
- console.log(rows);
+// const rows = db.prepare('SELECT * FROM users').all();
+//  console.log(rows);
 module.exports = { createUser, loginUser };
