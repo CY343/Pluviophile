@@ -1,0 +1,57 @@
+body{
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui,sans-serif;
+  background: linear-gradient(black);
+  color: white;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+input{
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+button{
+  padding: 6px 24px;
+  font-size: 14px;
+  border: none;
+  border-radius: 50px;
+  background: white;
+  color: black;
+  cursor: pointer;
+  align-self: center;
+}
+
+.drop {
+  position: fixed;
+  top: -30px;              /* starts above the screen */
+  width: 1px;
+  height: 20px;
+  background: linear-gradient(transparent, #aecdff);
+  pointer-events: none;
+  z-index: -1;             /* behind the form */
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); }
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
