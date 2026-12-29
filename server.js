@@ -1,5 +1,5 @@
 const express = require('express');
-const {createUser, loginUser, getUser} = require('./db');
+const {createUser, loginUser, getUser, createPost, getPosts} = require('./db');
 const app = express();
 
 app.use(express.static('public'));
@@ -47,17 +47,32 @@ app.get('/profile', (req, res)=>{
     return res.redirect('/login.html');
   }
   const user = getUser(req.session.userId); 
+  const posts = getPosts(req.session.userId);
+  const postList = posts.map((post)=>`
+  <article>
+    <h2>${escapeHtml(post.place)}</h2>
+    <p>${escapeHtml(post.story)}</p>
+    </article>
+    `).join('');
     res.send(`
     <!DOCTYPE html>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 
-    <h1>My profile</h1>
-    <p>Welcome ${escapeHtml(user.username)}</p>
-    <form action="/logout" method="POST">
+    <h1 class = "profile-name">Welcome, ${escapeHtml(user.username)}</h1>
+
+    <form action="/posts" method="post">
+      <input type="text" name="place" placeholder="Where did you go?" required>
+      <textarea name="story" placeholder="Tell your story" required></textarea>
+      <button type="submit">Post</button>
+    </form>
+
+    <form class="logout" action="/logout" method="POST">
       <button type="submit">Log out</button>
     </form>
+
+    ${postList}
 
     <script src="/rain.js"></script>
   `);
@@ -69,27 +84,14 @@ app.post('/logout',(req, res)=>{
   });
 });
 
-app.get('/profile', (req, res) => {
-  if (!req.session.userId) {
+app.post('/posts', (req, res)=> {
+  if(!req.session.userId) {
     return res.redirect('/login.html');
   }
-  res.send(`
-    <!DOCTYPE html>
-    <meta charset="UTF-8">
-    <title>Profile | Pluviophile</title>
-    <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
-
-    <h1>My profile</h1>
-    <p>User id: ${req.session.userId}</p>
-    <form action="/logout" method="POST">
-      <button type="submit">Log out</button>
-    </form>
-
-    <script src="/rain.js"></script>
-  `);
+  const {place, story} = req.body;
+  createPost(req.session.userId, place, story);
+  res.redirect('/profile');
 });
-
 
 app.listen(3000,() =>{
   console.log('Server running at http://localhost:3000');
