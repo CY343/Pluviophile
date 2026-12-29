@@ -37,6 +37,10 @@ function loginUser(username,password){
   }
 }
 
+function getUser(id) {
+  return db.prepare('SELECT username from users WHERE id = ?').get(id);
+}
+
 // const rows = db.prepare('SELECT * FROM users').all();
 //  console.log(rows);
-module.exports = { createUser, loginUser };
+module.exports = { createUser, loginUser, getUser };
