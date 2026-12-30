@@ -51,12 +51,13 @@ function getUser(id) {
   return db.prepare('SELECT username from users WHERE id = ?').get(id);
 }
 
-function createPost(userId, place, story) {
-  db.prepare('INSERT INTO posts(user_id, place, story) VALUES(?,?,?)').run(userId, place, story);
-}
 
 function getPosts(userId) {
-  return db.prepare('SELECT place, story, created_at FROM posts WHERE user_id = ? ORDER BY id DESC').all(userId)
+  return db.prepare('SELECT place, story, created_at, image_path FROM posts WHERE user_id = ? ORDER BY id DESC').all(userId);
+}
+
+function createPost(userId, place, story, imagePath) {
+  db.prepare('INSERT INTO posts (user_id, place, story, image_path) VALUES (?,?,?,?)').run(userId, story, place, imagePath);
 }
 
 // createPost(1, 'New York', 'I went to centra park with my friends and we had a blast!')

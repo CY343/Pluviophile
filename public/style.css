@@ -87,3 +87,8 @@ article {
 form {
   margin-bottom: 24px;
 }
+
+article img {
+  width: 100%;
+  border-radius: 8px;
+}

@@ -1,7 +1,7 @@
 const express = require('express');
 const {createUser, loginUser, getUser, createPost, getPosts} = require('./db');
 const app = express();
-
+const fs = require('fs');
 app.use(express.static('public'));
 app.use(express.urlencoded({ extended:false}));
 const session = require('express-session');
@@ -18,6 +18,28 @@ function escapeHtml(text) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+const multer = require('multer');
+const types = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp'};
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: 'public/uploads',
+    filename: (req, file, done) => {
+      done(null, Date.now() + '-' + Math.round(Math.random() * 1e9)+ types[file.mimetype]);
+    }
+  }),
+  limits: {fileSize: 10 * 1024 * 1024},
+  fileFilter: (req, file, done) => {
+    done(null, file.mimetype in types);
+  } 
+});
+
+function requireLogin(req, res, next) {
+  if (!req.session.userId) {
+    return res.redirect('/login.html');
+  }
+  next();
 }
 
 app.get('/', (req, res) => {
@@ -50,6 +72,7 @@ app.get('/profile', (req, res)=>{
   const posts = getPosts(req.session.userId);
   const postList = posts.map((post)=>`
   <article>
+    ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
     <h2>${escapeHtml(post.place)}</h2>
     <p>${escapeHtml(post.story)}</p>
     </article>
@@ -62,9 +85,10 @@ app.get('/profile', (req, res)=>{
 
     <h1 class = "profile-name">Welcome, ${escapeHtml(user.username)}</h1>
 
-    <form action="/posts" method="post">
+    <form action="/posts" method="post" enctype="multipart/form-data">
       <input type="text" name="place" placeholder="Where did you go?" required>
       <textarea name="story" placeholder="Tell your story" required></textarea>
+      <input type="file" name="photo" accept="image/*">
       <button type="submit">Post</button>
     </form>
 
@@ -84,13 +108,23 @@ app.post('/logout',(req, res)=>{
   });
 });
 
-app.post('/posts', (req, res)=> {
-  if(!req.session.userId) {
-    return res.redirect('/login.html');
-  }
+app.post('/posts', requireLogin, upload.single('photo'), (req, res) => {
   const {place, story} = req.body;
-  createPost(req.session.userId, place, story);
+  const imagePath = req.file? '/uploads/' + req.file.filename : null;
+  try{
+    createPost(req.session.userId, place, story, imagePath);
+  } catch(error) {
+    if(req.file) fs.unlinkSync(req.file.path);
+    throw error;
+  }
   res.redirect('/profile');
+});
+
+app.use((error, req, res, next)=>{
+  if(error.code === 'LIMIT_FILE_SIZE'){
+    return res.send('The photo is too big. The limit is 10 MB.')
+  }
+  next(error);
 });
 
 app.listen(3000,() =>{
