@@ -69,7 +69,7 @@ app.get('/profile', (req, res)=>{
   const postList = posts.map((post)=>`
   <article>
     ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
-    <h2>${escapeHtml(post.place)}</h2>
+    <h2>📍 ${escapeHtml(post.place)}</h2>
     <p>${escapeHtml(post.story)}</p>
     </article>
     `).join('');
@@ -83,8 +83,8 @@ app.get('/profile', (req, res)=>{
     <a class="feed-link" href="/feed">See everyone's stories</a>
 
     <form action="/posts" method="post" enctype="multipart/form-data">
-      <input type="text" name="place" placeholder="Where did you go?" required>
-      <textarea name="story" placeholder="Tell your story" required></textarea>
+      <input type="text" name="place" placeholder="City or place, e.g. Tokyo" required>
+      <textarea name="story" placeholder="What happened there?" required></textarea>
       <input type="file" name="photo" accept="image/*">
       <button type="submit">Post</button>
     </form>
@@ -120,7 +120,7 @@ app.get('/feed', requireLogin, (req, res) => {
   const postList = getAllPosts().map((post) => `
     <article>
       ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
-      <h2>${escapeHtml(post.place)}</h2>
+      <h2>📍 ${escapeHtml(post.place)}</h2>
       <p>by ${escapeHtml(post.username)}</p>
       <p>${escapeHtml(post.story)}</p>
     </article>
