@@ -1,5 +1,5 @@
 const express = require('express');
-const {createUser, loginUser, getUser, createPost, getPosts, getAllPosts} = require('./db');
+const {createUser, loginUser, getUser, createPost, getPosts, getAllPosts, toggleLike, countLikes} = require('./db');
 const app = express();
 const fs = require('fs');
 app.use(express.static('public'));
@@ -123,6 +123,11 @@ app.get('/feed', requireLogin, (req, res) => {
       <h2>📍 ${escapeHtml(post.place)}</h2>
       <p>by ${escapeHtml(post.username)}</p>
       <p>${escapeHtml(post.story)}</p>
+
+      <form class="like-form" action="/posts/${post.id}/like" method="POST">
+        <button type="submit">❤️${post.likes}</button>
+      </form>
+
     </article>
   `).join('');
 
@@ -138,7 +143,13 @@ app.get('/feed', requireLogin, (req, res) => {
     ${postList}
 
     <script src="/rain.js"></script>
+    <script src="/likes.js"></script>
   `);
+});
+
+app.post('/posts/:id/like', requireLogin, (req, res) => {
+  toggleLike(req.session.userId, req.params.id);
+  res.json({ likes: countLikes(req.params.id) });
 });
 
 app.use((error, req, res, next)=>{

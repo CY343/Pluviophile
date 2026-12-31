@@ -21,6 +21,16 @@ db.exec(`
   FOREIGN KEY (user_Id) REFERENCES users(id));`
 );
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS likes (
+    user_id INTEGER NOT NULL,
+    post_id INTEGER NOT NULL,
+    UNIQUE (user_id, post_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (post_id) REFERENCES posts(id)
+  );
+`);
+
 function createUser(username, email, password){
   try{
     const hash = bcrypt.hashSync(password, 10);
@@ -59,13 +69,27 @@ function getPosts(userId) {
 function createPost(userId, place, story, imagePath) {
   db.prepare('INSERT INTO posts (user_id, place, story, image_path) VALUES (?,?,?,?)').run(userId, story, place, imagePath);
 }
+
 function getAllPosts() {
   return db.prepare(`
-    SELECT posts.place, posts.story, posts.image_path, posts.created_at, users.username
+    SELECT posts.id, posts.place, posts.story, posts.image_path, posts.created_at, users.username, (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id) AS likes
     FROM posts
     JOIN users ON posts.user_id = users.id
     ORDER BY posts.id DESC
   `).all();
+}
+
+function toggleLike(userId, postId){
+  const removed = db.prepare('DELETE FROM likes WHERE user_id = ? AND post_id = ?').run(userId, postId);
+
+  if (removed.changes === 0) {
+    db.prepare('INSERT INTO likes (user_id, post_id) VALUES(?,?)').run(userId, postId);
+  }
+
+}
+
+function countLikes(postId){
+  return db.prepare('SELECT COUNT(*) AS likes FROM likes WHERE post_id = ?').get(postId).likes;
 }
 
 // createPost(1, 'New York', 'I went to centra park with my friends and we had a blast!')
@@ -75,4 +99,4 @@ function getAllPosts() {
 
 // const rows = db.prepare('SELECT * FROM users').all();
 //  console.log(rows);
-module.exports = { createUser, loginUser, getUser, createPost, getPosts, getAllPosts };
+module.exports = { createUser, loginUser, getUser, createPost, getPosts, getAllPosts, toggleLike, countLikes };
