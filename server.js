@@ -60,7 +60,7 @@ app.post('/login',(req, res) =>{
     return res.send('Invalid username or password');
   }
   req.session.userId = userId;
-  res.send('Welcome back!');
+  res.redirect('/profile')
 
 });
 
