@@ -59,6 +59,14 @@ function getPosts(userId) {
 function createPost(userId, place, story, imagePath) {
   db.prepare('INSERT INTO posts (user_id, place, story, image_path) VALUES (?,?,?,?)').run(userId, story, place, imagePath);
 }
+function getAllPosts() {
+  return db.prepare(`
+    SELECT posts.place, posts.story, posts.image_path, posts.created_at, users.username
+    FROM posts
+    JOIN users ON posts.user_id = users.id
+    ORDER BY posts.id DESC
+  `).all();
+}
 
 // createPost(1, 'New York', 'I went to centra park with my friends and we had a blast!')
 // console.log(db.prepare('SELECT * FROM posts').all());
@@ -67,4 +75,4 @@ function createPost(userId, place, story, imagePath) {
 
 // const rows = db.prepare('SELECT * FROM users').all();
 //  console.log(rows);
-module.exports = { createUser, loginUser, getUser, createPost, getPosts };
+module.exports = { createUser, loginUser, getUser, createPost, getPosts, getAllPosts };

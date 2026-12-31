@@ -1,5 +1,5 @@
 const express = require('express');
-const {createUser, loginUser, getUser, createPost, getPosts} = require('./db');
+const {createUser, loginUser, getUser, createPost, getPosts, getAllPosts} = require('./db');
 const app = express();
 const fs = require('fs');
 app.use(express.static('public'));
@@ -80,6 +80,7 @@ app.get('/profile', (req, res)=>{
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
 
     <h1 class = "profile-name">Welcome, ${escapeHtml(user.username)}</h1>
+    <a class="feed-link" href="/feed">See everyone's stories</a>
 
     <form action="/posts" method="post" enctype="multipart/form-data">
       <input type="text" name="place" placeholder="Where did you go?" required>
@@ -93,7 +94,6 @@ app.get('/profile', (req, res)=>{
     </form>
 
     ${postList}
-
     <script src="/rain.js"></script>
   `);
 });
@@ -114,6 +114,31 @@ app.post('/posts', requireLogin, upload.single('photo'), (req, res) => {
     throw error;
   }
   res.redirect('/profile');
+});
+
+app.get('/feed', requireLogin, (req, res) => {
+  const postList = getAllPosts().map((post) => `
+    <article>
+      ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
+      <h2>${escapeHtml(post.place)}</h2>
+      <p>by ${escapeHtml(post.username)}</p>
+      <p>${escapeHtml(post.story)}</p>
+    </article>
+  `).join('');
+
+  res.send(`
+    <!DOCTYPE html>
+    <meta charset="UTF-8">
+    <title>Feed | Pluviophile</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+
+    <h1>Travel stories</h1>
+    <a class="feed-link" href="/profile">My profile</a>
+    ${postList}
+
+    <script src="/rain.js"></script>
+  `);
 });
 
 app.use((error, req, res, next)=>{

@@ -137,3 +137,7 @@ a {
 a:hover {
   color: white;
 }
+
+.feed-link {
+  margin-bottom: 20px;
+}
