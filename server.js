@@ -42,10 +42,6 @@ function requireLogin(req, res, next) {
   next();
 }
 
-app.get('/', (req, res) => {
-  res.send('Welcome to Pluviophile 🌧️');
-});
-
 
 app.post('/signup', (req, res) => {
   const{ username, email, password } = req.body;

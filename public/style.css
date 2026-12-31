@@ -1,8 +1,19 @@
+html { background: black; }
+
+body { animation: appear 0.8s; transition: opacity 0.8s; }
+body.leaving { opacity: 0; }
+
+.brand { animation: appear 1s both; }
+.welcome { animation: appear 1s 1s both; }  /* waits 1 second */
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
 body{
   margin: 0;
   min-height: 100vh;
   font-family: system-ui,sans-serif;
-  background: linear-gradient(black);
   color: white;
 
   display: flex;
@@ -115,4 +126,14 @@ dialog form {
 
 dialog::backdrop {
   background: transparent;
+}
+
+a {
+  color: #aecdff;
+  text-decoration: none;   /* removes the underline */
+  font-size: 14px;
+}
+
+a:hover {
+  color: white;
 }
