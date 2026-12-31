@@ -50,7 +50,7 @@ app.get('/', (req, res) => {
 app.post('/signup', (req, res) => {
   const{ username, email, password } = req.body;
   const message = createUser(username,email,password);
-  res.send(message);
+  res.send(message)
 });
 
 app.post('/login',(req, res) =>{
