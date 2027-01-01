@@ -91,7 +91,7 @@ function getUser(id) {
 function getPosts(userId) {
   return db
     .prepare(
-      "SELECT place, story, created_at, image_path FROM posts WHERE user_id = ? ORDER BY id DESC",
+      "SELECT id, place, story, created_at, image_path FROM posts WHERE user_id = ? ORDER BY id DESC",
     )
     .all(userId);
 }
@@ -143,11 +143,22 @@ function countLikes(postId) {
     .get(postId).likes;
 }
 
-// createPost(1, 'New York', 'I went to centra park with my friends and we had a blast!')
-// console.log(db.prepare('SELECT * FROM posts').all());
+function deletePost(postId, userId) {
+  const post = db
+    .prepare("SELECT image_path FROM posts WHERE id = ? AND user_id = ?")
+    .get(postId, userId);
 
-// const rows = db.prepare('SELECT * FROM users').all();
-//  console.log(rows);
+  if (!post) {
+    return null;
+  }
+
+  db.prepare("DELETE FROM comments WHERE post_id = ?").run(postId);
+  db.prepare("DELETE FROM likes WHERE post_id = ?").run(postId);
+  db.prepare("DELETE FROM posts WHERE id = ?").run(postId);
+
+  return post;
+}
+
 module.exports = {
   createUser,
   loginUser,
@@ -158,5 +169,6 @@ module.exports = {
   toggleLike,
   countLikes,
   createComment,
-  getComments
+  getComments,
+  deletePost,
 };

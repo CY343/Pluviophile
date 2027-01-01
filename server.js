@@ -10,6 +10,7 @@ const {
   countLikes,
   createComment,
   getComments,
+  deletePost,
 } = require("./db");
 const app = express();
 const fs = require("fs");
@@ -94,6 +95,9 @@ app.get("/profile", (req, res) => {
     ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ""}
     <h2>📍 ${escapeHtml(post.place)}</h2>
     <p>${escapeHtml(post.story)}</p>
+    <form action="/posts/${post.id}/delete" method="POST">
+      <button type="submit">🗑️ Delete</button>
+    </form>
     </article>
     `,
     )
@@ -202,6 +206,15 @@ app.post("/posts/:id/comments", requireLogin, (req, res) => {
   const { comment } = req.body;
   createComment(req.session.userId, req.params.id, comment);
   res.json({ username: getUser(req.session.userId).username, comment });
+});
+
+app.post("/posts/:id/delete", requireLogin, (req, res) => {
+  const post = deletePost(req.params.id, req.session.userId);
+
+  if (post && post.image_path) {
+    fs.rmSync("public" + post.image_path, { force: true }); // remove the photo file
+  }
+  res.redirect("/profile");
 });
 
 app.use((error, req, res, next) => {
