@@ -1,3 +1,4 @@
+process.loadEnvFile();
 const express = require("express");
 const {
   createUser,
@@ -19,7 +20,7 @@ app.use(express.urlencoded({ extended: false }));
 const session = require("express-session");
 app.use(
   session({
-    secret: "change-me-later",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
   }),
