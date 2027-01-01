@@ -1,5 +1,7 @@
 process.loadEnvFile();
 const express = require("express");
+const sharp = require("sharp");
+sharp.cache(false);
 const {
   createUser,
   loginUser,
@@ -18,13 +20,16 @@ const fs = require("fs");
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
 const session = require("express-session");
-const Database = require('better-sqlite3');
-const SqliteStore = require('better-sqlite3-session-store')(session);
-const sessionDb = new Database('sessions.db');
+const Database = require("better-sqlite3");
+const SqliteStore = require("better-sqlite3-session-store")(session);
+const sessionDb = new Database("sessions.db");
 app.use(
   session({
-    store: new SqliteStore({ client: sessionDb, expired: { clear: true, intervalMs: 900000 } }),
-    cookie: { maxAge: 1000 * 60 * 60 * 24 * 7},
+    store: new SqliteStore({
+      client: sessionDb,
+      expired: { clear: true, intervalMs: 900000 },
+    }),
+    cookie: { maxAge: 1000 * 60 * 60 * 24 * 7 },
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
@@ -139,15 +144,26 @@ app.post("/logout", (req, res) => {
   });
 });
 
-app.post("/posts", requireLogin, upload.single("photo"), (req, res) => {
+app.post("/posts", requireLogin, upload.single("photo"), async (req, res) => {
   const { place, story } = req.body;
-  const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+  let imagePath = null;
+
   try {
+    if (req.file) {
+      imagePath = "/uploads/clean-" + req.file.filename;
+      await sharp(req.file.path)
+        .rotate() // keep it upright
+        .resize({ width: 1600, withoutEnlargement: true })
+        .toFile("public" + imagePath);
+    }
     createPost(req.session.userId, place, story, imagePath);
   } catch (error) {
-    if (req.file) fs.unlinkSync(req.file.path);
+    if (imagePath) fs.rmSync("public" + imagePath, { force: true });
     throw error;
+  } finally {
+    if (req.file) fs.rmSync(req.file.path, { force: true }); // delete the original
   }
+
   res.redirect("/profile");
 });
 
