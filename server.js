@@ -1,79 +1,104 @@
-const express = require('express');
-const {createUser, loginUser, getUser, createPost, getPosts, getAllPosts, toggleLike, countLikes} = require('./db');
+const express = require("express");
+const {
+  createUser,
+  loginUser,
+  getUser,
+  createPost,
+  getPosts,
+  getAllPosts,
+  toggleLike,
+  countLikes,
+  createComment,
+  getComments,
+} = require("./db");
 const app = express();
-const fs = require('fs');
-app.use(express.static('public'));
-app.use(express.urlencoded({ extended:false}));
-const session = require('express-session');
-app.use(session({
-  secret: 'change-me-later',
-  resave: false,
-  saveUninitialized:false
-}));
+const fs = require("fs");
+app.use(express.static("public"));
+app.use(express.urlencoded({ extended: false }));
+const session = require("express-session");
+app.use(
+  session({
+    secret: "change-me-later",
+    resave: false,
+    saveUninitialized: false,
+  }),
+);
 
 function escapeHtml(text) {
   return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-const multer = require('multer');
-const types = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp'};
+const multer = require("multer");
+const types = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
 const upload = multer({
   storage: multer.diskStorage({
-    destination: 'public/uploads',
+    destination: "public/uploads",
     filename: (req, file, done) => {
-      done(null, Date.now() + '-' + Math.round(Math.random() * 1e9)+ types[file.mimetype]);
-    }
+      done(
+        null,
+        Date.now() +
+          "-" +
+          Math.round(Math.random() * 1e9) +
+          types[file.mimetype],
+      );
+    },
   }),
-  limits: {fileSize: 10 * 1024 * 1024},
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, done) => {
     done(null, file.mimetype in types);
-  } 
+  },
 });
 
 function requireLogin(req, res, next) {
   if (!req.session.userId) {
-    return res.redirect('/login.html');
+    return res.redirect("/login.html");
   }
   next();
 }
 
-
-app.post('/signup', (req, res) => {
-  const{ username, email, password } = req.body;
-  const message = createUser(username,email,password);
-  res.send(message)
+app.post("/signup", (req, res) => {
+  const { username, email, password } = req.body;
+  const message = createUser(username, email, password);
+  res.send(message);
 });
 
-app.post('/login',(req, res) =>{
-  const {username, password} = req.body;
+app.post("/login", (req, res) => {
+  const { username, password } = req.body;
   const userId = loginUser(username, password);
   if (!userId) {
-    return res.send('Invalid username or password');
+    return res.send("Invalid username or password");
   }
   req.session.userId = userId;
-  res.send('ok');
-
+  res.send("ok");
 });
 
-app.get('/profile', (req, res)=>{
-  if (!req.session.userId){
-    return res.redirect('/login.html');
+app.get("/profile", (req, res) => {
+  if (!req.session.userId) {
+    return res.redirect("/login.html");
   }
-  const user = getUser(req.session.userId); 
+  const user = getUser(req.session.userId);
   const posts = getPosts(req.session.userId);
-  const postList = posts.map((post)=>`
+  const postList = posts
+    .map(
+      (post) => `
   <article>
-    ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
+    ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ""}
     <h2>📍 ${escapeHtml(post.place)}</h2>
     <p>${escapeHtml(post.story)}</p>
     </article>
-    `).join('');
-    res.send(`
+    `,
+    )
+    .join("");
+  res.send(`
     <!DOCTYPE html>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="/style.css">
@@ -98,28 +123,30 @@ app.get('/profile', (req, res)=>{
   `);
 });
 
-app.post('/logout',(req, res)=>{
-  req.session.destroy(()=>{
-    res.redirect('/login.html')
+app.post("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.redirect("/login.html");
   });
 });
 
-app.post('/posts', requireLogin, upload.single('photo'), (req, res) => {
-  const {place, story} = req.body;
-  const imagePath = req.file? '/uploads/' + req.file.filename : null;
-  try{
+app.post("/posts", requireLogin, upload.single("photo"), (req, res) => {
+  const { place, story } = req.body;
+  const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+  try {
     createPost(req.session.userId, place, story, imagePath);
-  } catch(error) {
-    if(req.file) fs.unlinkSync(req.file.path);
+  } catch (error) {
+    if (req.file) fs.unlinkSync(req.file.path);
     throw error;
   }
-  res.redirect('/profile');
+  res.redirect("/profile");
 });
 
-app.get('/feed', requireLogin, (req, res) => {
-  const postList = getAllPosts().map((post) => `
+app.get("/feed", requireLogin, (req, res) => {
+  const postList = getAllPosts()
+    .map(
+      (post) => `
     <article>
-      ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ''}
+      ${post.image_path ? `<img src="${escapeHtml(post.image_path)}" alt="">` : ""}
       <h2>📍 ${escapeHtml(post.place)}</h2>
       <p>by ${escapeHtml(post.username)}</p>
       <p>${escapeHtml(post.story)}</p>
@@ -128,8 +155,24 @@ app.get('/feed', requireLogin, (req, res) => {
         <button type="submit">❤️${post.likes}</button>
       </form>
 
+      ${getComments(post.id)
+        .map(
+          (c) =>
+            `
+        <p><strong>${escapeHtml(c.username)}</strong> ${escapeHtml(c.comment)}</p>
+        `,
+        )
+        .join("")}
+
+      <form action="/posts/${post.id}/comments" method="POST">
+        <input type="text" name="comment" placeholder="Add a comment" maxlength="300" required>
+        <button type="submit">Send</button>
+      </form>
+
     </article>
-  `).join('');
+  `,
+    )
+    .join("");
 
   res.send(`
     <!DOCTYPE html>
@@ -147,20 +190,24 @@ app.get('/feed', requireLogin, (req, res) => {
   `);
 });
 
-app.post('/posts/:id/like', requireLogin, (req, res) => {
+app.post("/posts/:id/like", requireLogin, (req, res) => {
   toggleLike(req.session.userId, req.params.id);
   res.json({ likes: countLikes(req.params.id) });
 });
 
-app.use((error, req, res, next)=>{
-  if(error.code === 'LIMIT_FILE_SIZE'){
-    return res.send('The photo is too big. The limit is 10 MB.')
+app.post("/posts/:id/comments", requireLogin, (req, res) => {
+  const { comment } = req.body;
+  createComment(req.session.userId, req.params.id, comment);
+  res.redirect("/feed");
+});
+
+app.use((error, req, res, next) => {
+  if (error.code === "LIMIT_FILE_SIZE") {
+    return res.send("The photo is too big. The limit is 10 MB.");
   }
   next(error);
 });
 
-app.listen(3000,() =>{
-  console.log('Server running at http://localhost:3000');
+app.listen(3000, () => {
+  console.log("Server running at http://localhost:3000");
 });
-
-

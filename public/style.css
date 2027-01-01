@@ -1,19 +1,32 @@
-html { background: black; }
-
-body { animation: appear 0.8s; transition: opacity 0.8s; }
-body.leaving { opacity: 0; }
-
-.brand { animation: appear 1s both; }
-.welcome { animation: appear 1s 1s both; }  /* waits 1 second */
-
-@keyframes appear {
-  from { opacity: 0; }
+html {
+  background: black;
 }
 
-body{
+body {
+  animation: appear 0.8s;
+  transition: opacity 0.8s;
+}
+body.leaving {
+  opacity: 0;
+}
+
+.brand {
+  animation: appear 1s both;
+}
+.welcome {
+  animation: appear 1s 1s both;
+} /* waits 1 second */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+body {
   margin: 0;
   min-height: 100vh;
-  font-family: system-ui,sans-serif;
+  font-family: system-ui, sans-serif;
   color: white;
 
   display: flex;
@@ -22,7 +35,7 @@ body{
   align-items: center;
 }
 
-input{
+input {
   padding: 8px;
   border: none;
   border-radius: 8px;
@@ -34,7 +47,7 @@ form {
   gap: 12px;
 }
 
-button{
+button {
   padding: 6px 24px;
   font-size: 14px;
   border: none;
@@ -47,21 +60,23 @@ button{
 
 .drop {
   position: fixed;
-  top: -30px;              /* starts above the screen */
+  top: -30px; /* starts above the screen */
   width: 1px;
   height: 20px;
   background: linear-gradient(transparent, #aecdff);
   pointer-events: none;
-  z-index: -1;             /* behind the form */
+  z-index: -1; /* behind the form */
   animation: fall linear infinite;
 }
 
 @keyframes fall {
-  to { transform: translateY(110vh); }
+  to {
+    transform: translateY(110vh);
+  }
 }
 
 h1 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: "Cormorant Garamond", serif;
   font-size: 52px;
   font-weight: 600;
   letter-spacing: 2px;
@@ -71,7 +86,7 @@ h1 {
   font-size: 36px;
 }
 
-.logout{
+.logout {
   position: fixed;
   top: 20px;
   right: 20px;
@@ -130,7 +145,7 @@ dialog::backdrop {
 
 a {
   color: #aecdff;
-  text-decoration: none;   /* removes the underline */
+  text-decoration: none; /* removes the underline */
   font-size: 14px;
 }
 
