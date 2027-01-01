@@ -155,16 +155,17 @@ app.get("/feed", requireLogin, (req, res) => {
         <button type="submit">❤️${post.likes}</button>
       </form>
 
-      ${getComments(post.id)
-        .map(
-          (c) =>
-            `
-        <p><strong>${escapeHtml(c.username)}</strong> ${escapeHtml(c.comment)}</p>
+      <div class="comments">
+        ${getComments(post.id)
+          .map(
+            (c) => `
+          <p><strong>${escapeHtml(c.username)}</strong> ${escapeHtml(c.comment)}</p>
         `,
-        )
-        .join("")}
+          )
+          .join("")}
+      </div>
 
-      <form action="/posts/${post.id}/comments" method="POST">
+      <form class="comment-form" action="/posts/${post.id}/comments" method="POST">
         <input type="text" name="comment" placeholder="Add a comment" maxlength="300" required>
         <button type="submit">Send</button>
       </form>
@@ -183,8 +184,10 @@ app.get("/feed", requireLogin, (req, res) => {
 
     <h1>Travel stories</h1>
     <a class="feed-link" href="/profile">My profile</a>
+
     ${postList}
 
+    <script src="/comments.js"></script>
     <script src="/rain.js"></script>
     <script src="/likes.js"></script>
   `);
@@ -198,7 +201,7 @@ app.post("/posts/:id/like", requireLogin, (req, res) => {
 app.post("/posts/:id/comments", requireLogin, (req, res) => {
   const { comment } = req.body;
   createComment(req.session.userId, req.params.id, comment);
-  res.redirect("/feed");
+  res.json({ username: getUser(req.session.userId).username, comment });
 });
 
 app.use((error, req, res, next) => {
