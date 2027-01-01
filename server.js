@@ -18,8 +18,13 @@ const fs = require("fs");
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
 const session = require("express-session");
+const Database = require('better-sqlite3');
+const SqliteStore = require('better-sqlite3-session-store')(session);
+const sessionDb = new Database('sessions.db');
 app.use(
   session({
+    store: new SqliteStore({ client: sessionDb, expired: { clear: true, intervalMs: 900000 } }),
+    cookie: { maxAge: 1000 * 60 * 60 * 24 * 7},
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
