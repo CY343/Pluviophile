@@ -83,7 +83,14 @@ app.post("/signup", (req, res) => {
   res.send(message);
 });
 
-app.post("/login", (req, res) => {
+const { rateLimit } = require('express-rate-limit');
+const loginLimiter= rateLimit ({
+  windowMs: 15 * 60 * 1000, // 15 mins
+  limit: 5,
+  message: "Too many attempts, please try again in 15 minutes."
+})
+
+app.post("/login", loginLimiter, (req, res) => {
   const { username, password } = req.body;
   const userId = loginUser(username, password);
   if (!userId) {
